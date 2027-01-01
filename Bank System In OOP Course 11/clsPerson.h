@@ -77,16 +77,4 @@ public:
 		return _FirstName + " " + _LastName;
 	}
 
-	void Print() {
-
-		cout << "\nInfo :";
-		cout << "\n___________________";
-		cout << "\nFirst Name :"<<_FirstName;
-		cout << "\nLast Name :" << _LastName;
-		cout << "\nEmail :" << _Email;
-		cout << "\nPhone :" << _Phone;
-		cout << "\n___________________\n";
-
-	}
-
 };

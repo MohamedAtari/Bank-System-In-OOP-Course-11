@@ -1,6 +1,9 @@
 #include <iostream>
+#include<iomanip>
 #include"clsBankClient.h"
 #include"clsInputValidate.h"
+#include"clsUtil.h"
+#include"clsMainScreen.h"
 using namespace std;
 
 void ReadClientInfo(clsBankClient &Client) {
@@ -25,7 +28,7 @@ void ReadClientInfo(clsBankClient &Client) {
 
 }
 
-void UpdateClient() {
+void UpdateClient()  {
 
     cout << "\nPlease Enter Client Account Number :";
     string AccountNumber = clsInputValidate::ReadString();
@@ -35,35 +38,23 @@ void UpdateClient() {
     }
 
     clsBankClient Client = clsBankClient::Find(AccountNumber);
-    Client.Print();
+    //There Was A Print
 
     cout << "\nUpdate Client Info:";
     cout << "\n___________________";
 
     ReadClientInfo(Client);
 
-    clsBankClient::enSaveResults SaveResult = Client.Save();
+    clsBankClient::enSaveResults SaveResults = Client.Save();
 
-    switch (SaveResult) {
-
-    case clsBankClient::enSaveResults::svSucceded:
-
-        cout << "\nAccount Updated Successfully :-)\n";
-        Client.Print();
-        break;
-
-    case clsBankClient::enSaveResults::svFaildObject:
-
-        cout << "\nError Account Was Not Save Because It's Empty";
-        break;
-
-    }
+    //There was a switch case to print the save result
 
 }
 
 int main()
 {
-    
+
+    clsMainScreen::ShowMainMenuScreen();
 
     system("pause>0");
     return 0;

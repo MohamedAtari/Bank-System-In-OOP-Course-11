@@ -139,14 +139,20 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Bank System In OOP Course 11.cpp" />
+    <ClCompile Include="Bank System Main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="clsAddNewClient.h" />
     <ClInclude Include="clsBankClient.h" />
+    <ClInclude Include="clsClientsList.h" />
     <ClInclude Include="clsDate.h" />
+    <ClInclude Include="clsDeleteClient.h" />
     <ClInclude Include="clsInputValidate.h" />
+    <ClInclude Include="clsMainScreen.h" />
     <ClInclude Include="clsPerson.h" />
+    <ClInclude Include="clsScreen.h" />
     <ClInclude Include="clsString.h" />
+    <ClInclude Include="clsUtil.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

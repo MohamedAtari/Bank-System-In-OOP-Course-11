@@ -10,11 +10,12 @@ using namespace std;
 class clsBankClient : public clsPerson
 {
 private:
-	enum enMode { EmptyMode = 0, UpdateMode = 1 };
+	enum enMode { EmptyMode = 0, UpdateMode = 1,AddNewMode = 2};
 	enMode _Mode;
 	string _AccountNumber;
 	string _PinCode;
 	float _AccountBalance;
+	bool _MarkedForDelete = false;
 
 	static clsBankClient _ConvertLineToObjectClient(const string&Line) {
 
@@ -72,8 +73,10 @@ private:
 		if (_MyFile.is_open()) {
 
 			for (const clsBankClient& Client : vClients) {
-
-				_MyFile << _ConvertClientObjectToLine(Client) << '\n';
+				
+				if (!Client.MarkedForDelete) {
+					_MyFile << _ConvertClientObjectToLine(Client) << '\n';
+				}
 
 			}
 			_MyFile.close();
@@ -81,9 +84,27 @@ private:
 
 	}
 
+	void _AddNew() {
+
+		_AddNewDataLineToFile(_ConvertClientObjectToLine(*this));
+
+	}
+
+	void _AddNewDataLineToFile(const string&Line) {
+
+		fstream MyFile;
+		MyFile.open("Clients.txt", ios::out | ios::app);
+
+		if (MyFile.is_open()) {
+			MyFile << Line << '\n';
+		}
+
+		MyFile.close();
+	}
+
 	void _Update() {
 
-		vector<clsBankClient>_vClients = _vClients = _LoadClientsObjectFromFile();
+		vector<clsBankClient>_vClients = _LoadClientsObjectFromFile();
 
 		for (clsBankClient& Client : _vClients) {
 
@@ -118,11 +139,11 @@ public:
 		_Mode = Mode;
 	}
 
-	enMode Mode() {
+	enMode GetMode()const {
 		return _Mode;
 	}
 
-	__declspec(property(get = Mode, put = SetMode)) enMode Mode;
+	__declspec(property(get = GetMode, put = SetMode)) enMode Mode;
 
 	void SetAccountNumber(const string& AccountNumber) {
 		_AccountNumber = AccountNumber;
@@ -154,21 +175,16 @@ public:
 
 	__declspec(property(get = GetAccountBalance, put = SetAccountBalance)) float AccountBalance;
 
-	void Print() {
-
-		cout << "\nClient Card :";
-		cout << "\n___________________";
-		cout << "\nFirst Name :"<<FirstName;
-		cout << "\nLast Name :"<<LastName;
-		cout << "\nFull Name :" << FullName();
-		cout << "\nEmail :" << Email;
-		cout << "\nPhone :" << Phone;
-		cout << "\nAccount Number :" << _AccountNumber;
-		cout << "\nPinCode :" << _PinCode;
-		cout << "\nAccount Balance :" << _AccountBalance;
-		cout << "\n___________________\n";
-
+	void SetMarkedForDelete(bool MarkedForDelete) {
+		_MarkedForDelete = MarkedForDelete;
 	}
+
+	bool GetMarkedForDelete() const{
+		return _MarkedForDelete;
+	}
+
+	__declspec(property(get = GetMarkedForDelete, put = SetMarkedForDelete)) bool MarkedForDelete;
+
 
 	static clsBankClient Find(const string&AccountNumber) {
 
@@ -217,6 +233,23 @@ public:
 		return _GetEmptyClientObject();
 	}
 
+    bool Delete() {
+
+		vector<clsBankClient>vClients = _LoadClientsObjectFromFile();
+
+		for (clsBankClient& Client : vClients) {
+			if (Client.AccountNumber == AccountNumber) {
+				Client._MarkedForDelete = true;
+				break;
+			}
+		}
+
+		_SaveClientsDataToFile(vClients);
+
+		*this = _GetEmptyClientObject();
+		return true;
+	}
+
 	static bool IsClientExist(const string&AccountNumber) {
 
 		clsBankClient Client = Find(AccountNumber);
@@ -224,7 +257,7 @@ public:
 
 	}
 
-	enum enSaveResults { svFaildObject = 0,svSucceded = 1 };
+	enum enSaveResults { svFailedEmptyObject = 0, svSucceeded = 1, svFailedAccountNumberExist = 2};
 
 	enSaveResults Save() {
 
@@ -232,17 +265,55 @@ public:
 
 		case enMode::EmptyMode:
 		{
-			return enSaveResults::svFaildObject;
+			return enSaveResults::svFailedEmptyObject;
 		}
 
 		case enMode::UpdateMode:
 		{
 			_Update();
-			return enSaveResults::svSucceded;
-		}
-		
+			return enSaveResults::svSucceeded;
 		}
 
+		case enMode::AddNewMode:
+		{
+			if (IsClientExist(_AccountNumber)) {
+				return enSaveResults::svFailedAccountNumberExist;
+			}
+			else {
+
+				_AddNew();
+
+				_Mode = enMode::UpdateMode;
+				return enSaveResults::svSucceeded;
+			}
+
+		}
+
+		}
+
+	}
+
+	static clsBankClient GetAddNewClientObject() {
+
+		return clsBankClient(enMode::AddNewMode, "", "", "", "", "", "", 0);
+
+	} 
+
+	static vector<clsBankClient> GetClientsList() {
+		return _LoadClientsObjectFromFile();
+	}
+
+	static double GetTotalBalances() {
+
+		vector<clsBankClient>vClients = GetClientsList();
+		double TotalBalances = 0;
+
+		for (const clsBankClient& Client : vClients) {
+
+			TotalBalances += Client.AccountBalance;
+
+		}
+		return TotalBalances;
 	}
 
 };
